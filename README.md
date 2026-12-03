@@ -1,6 +1,6 @@
-# Python va HTML Quiz
+# Python, HTML va English Quiz
 
-O‘zbek tilidagi interaktiv dasturlash testlari sayti. Bosh sahifa (`index.html`) quizni ochadi; Python testida 120 ta, HTML testida 50 ta savol bor.
+O‘zbek tilidagi interaktiv dasturlash testlari sayti. Bosh sahifa (`index.html`) quizni ochadi; Python testida 120 ta, HTML testida 50 ta, English testida 35 ta MC savol va Writing topshirig‘i bor.
 
 ## Dasturlash testlari
 
