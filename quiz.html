@@ -66,6 +66,13 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
 .upload-format{padding:5px 8px;border:1px solid #e3e7f0;border-radius:999px;background:#fff;color:var(--muted);font-size:10px;font-weight:750}
 .upload-format.supported{border-color:#ccebd9;background:#f0fbf4;color:#168653}
 .upload-format.unsupported{border-color:#f1dfb7;background:#fff9ed;color:#936315}
+.upload-preview{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-top:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fafbff}
+.upload-preview[hidden]{display:none}
+.upload-preview img{grid-column:1/-1;width:100%;max-height:190px;object-fit:contain;border-radius:8px;background:#eef0f6}
+.upload-preview-name{overflow-wrap:anywhere;color:var(--muted);font-size:11px;line-height:1.5}
+.upload-preview-remove{border:0;border-radius:8px;padding:6px 9px;background:var(--red-soft);color:var(--red);font-size:11px;font-weight:800;cursor:pointer}
+.question-image{display:block;width:auto;max-width:100%;max-height:420px;object-fit:contain;margin:0 0 20px;border:1px solid var(--line);border-radius:14px;background:#f8f9ff}
+.review-image{display:block;max-width:min(100%,520px);max-height:280px;object-fit:contain;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:#f8f9ff}
 .maker-wide{grid-column:1/-1}.maker-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.maker-actions .btn{width:auto}.maker-questions{display:grid;gap:7px;margin:12px 0 0;padding:0;list-style:none}
 .maker-question{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #eaedf4;border-radius:10px;font-size:12px}
 .maker-question span{overflow-wrap:anywhere}.maker-remove{flex:0 0 auto;border:0;background:transparent;color:var(--red);font-size:11px;font-weight:800;cursor:pointer}
@@ -126,8 +133,11 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
 .score-circle{--pct:0%;width:118px;height:118px;flex:0 0 118px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#8c9cff var(--pct),#ffffff24 0);position:relative}
 .score-circle:before{content:"";position:absolute;inset:9px;background:#202d65;border:1px solid #ffffff18;border-radius:50%}.score-circle strong{position:relative;font-size:27px;letter-spacing:-.04em}
 .score-info h2{margin:0 0 7px;font-size:27px;letter-spacing:-.04em}.score-info p{margin:0;color:#d4dcff;font-size:13px;line-height:1.5}
-.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:18px 0 27px}
+.result-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:18px 0 27px}
 .result-stat{padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff}.result-stat small{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:6px}.result-stat strong{font-size:22px;letter-spacing:-.04em}.correct{color:var(--green)}.wrong{color:var(--red)}.unanswered{color:var(--amber)}
+.not-graded{color:var(--muted)}
+.answer-key-notice{margin:-12px 0 20px;padding:11px 13px;border:1px solid #f1dfb7;border-radius:11px;background:var(--amber-soft);color:var(--amber);font-size:12px;line-height:1.55}
+.answer-key-notice[hidden]{display:none}
 .review-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 13px}.review-head h3{margin:0;font-size:18px;letter-spacing:-.025em}
 .review-filter{display:flex;gap:6px;flex-wrap:wrap}.filter-btn{border:1px solid #e6e9f2;background:#fff;border-radius:99px;padding:8px 12px;color:#68738c;font-size:11px;font-weight:750;cursor:pointer}.filter-btn.active{background:var(--blue-soft);border-color:#cdd2ff;color:#4c56d7}
 .review-list{display:grid;gap:9px}.review-item{padding:16px;border:1px solid #eaedf4;border-radius:15px;background:#fff}.review-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.review-item h4{margin:0 0 10px;font-size:14px;line-height:1.5}.status-pill{display:inline-flex;white-space:nowrap;border-radius:99px;padding:5px 8px;font-size:10px;font-weight:850}.status-pill.ok{background:var(--green-soft);color:var(--green)}.status-pill.bad{background:var(--red-soft);color:var(--red)}.status-pill.empty{background:var(--amber-soft);color:var(--amber)}.review-item p{margin:5px 0 0;font-size:12px;line-height:1.55;color:#64708a}.review-item p strong{color:#35415e}.review-item p.answer-right strong{color:var(--green)}.review-item p.explanation{margin-top:11px;padding:10px 12px;border-radius:10px;background:#f7f7ff;color:#58637e}.review-item p.explanation strong{color:#4c56d7}.empty-state{padding:25px;text-align:center;border:1px dashed #dfe3ef;border-radius:15px;color:#7c87a0;font-size:13px}
@@ -157,6 +167,8 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
 :root[data-theme="dark"] .document-upload-action,:root[data-theme="dark"] .upload-format{border-color:#363d51;background:#0b0e15;color:#c0c8db}
 :root[data-theme="dark"] .upload-format.supported{border-color:#285c42;background:#14291f;color:#83d6a5}
 :root[data-theme="dark"] .upload-format.unsupported{border-color:#644d24;background:#292113;color:#e3c47f}
+:root[data-theme="dark"] .upload-preview{border-color:#363d51;background:#0b0e15}
+:root[data-theme="dark"] .question-image,:root[data-theme="dark"] .review-image{border-color:#363d51;background:#0b0e15}
 :root[data-theme="dark"] .empty-state{border-color:#3a4155;color:#a3acc2}
 :root[data-theme="dark"] .test-choice,:root[data-theme="dark"] .qcount,:root[data-theme="dark"] .keyboard-tip,:root[data-theme="dark"] .legend{color:#aab3c8}
 :root[data-theme="dark"] .test-choice.active{background:#222747;border-color:#48528c;color:#cbd1ff}
@@ -172,6 +184,7 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
 @media(max-width:720px){.hero{padding:18px 17px 47px}.hero-content{padding-top:29px}.code-art{display:none}.hero-copy p{font-size:13px}.hero-chip{font-size:11px;padding:7px 9px}main{padding-inline:13px}.stats{gap:8px}.stat{padding:12px;gap:9px}.stat-icon{width:33px;height:33px;flex-basis:33px}.stat small{font-size:10px}.stat strong{font-size:16px}.layout{grid-template-columns:1fr}.sidebar{grid-row:2}.side-card{padding:16px}.gridnav{grid-template-columns:repeat(10,minmax(0,1fr));max-height:190px}.quiz-card{padding:21px}.action-row{align-items:stretch;flex-direction:column}.keyboard-tip{text-align:center}.actions{width:100%}.actions .btn{flex:1}.question{font-size:22px}}
 @media(max-width:430px){.test-picker{flex-wrap:wrap}.test-picker-label{width:100%}}
 @media(max-width:560px){.writing-rubric{grid-template-columns:1fr}}
+@media(max-width:560px){.result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.maker-form{grid-template-columns:1fr}.maker-wide{grid-column:1}.maker-actions .btn{flex:1}}
 @media(max-width:560px){.document-upload{padding:13px}.document-upload-content{display:grid;grid-template-columns:36px minmax(0,1fr);gap:9px}.document-upload-icon{flex-basis:36px;height:36px}.document-upload-action{grid-column:1/-1;justify-self:start;padding:8px 10px}}
 @media(max-width:430px){.brand{font-size:12px}.brand-mark{width:36px;height:36px}.nav-tag{font-size:10px;padding:8px 9px}.theme-toggle{padding:8px;font-size:10px}.nav-tools{gap:6px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{display:block;padding:10px}.stat-icon{margin-bottom:7px;width:30px;height:30px}.stat small{min-height:25px;line-height:1.25}.stat strong{font-size:15px}.qmeta{align-items:flex-start;flex-direction:column;gap:9px;margin-bottom:18px}.topic-pill{max-width:100%}.qcount{align-self:flex-end;margin-top:-29px}.option{padding:11px;min-height:57px;gap:9px}.letter{width:30px;height:30px;flex-basis:30px}.opttext{font-size:13px}.btn{padding:12px 10px;font-size:12px}.gridnav{grid-template-columns:repeat(8,minmax(0,1fr))}.result-stats{gap:7px}.result-stat{padding:11px}.result-stat small{font-size:10px}.result-stat strong{font-size:18px}.results-banner{padding:20px}.score-circle{width:94px;height:94px;flex-basis:94px}.score-info h2{font-size:22px}.review-top{display:block}.status-pill{margin:0 0 9px}}
@@ -244,20 +257,26 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
       <form class="maker-form" id="importDocxForm">
         <label class="maker-field maker-wide">Savollar fayli
           <span class="document-upload" id="documentUpload">
-            <input id="importDocxFile" class="document-upload-input" type="file" accept=".docx,.txt,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,application/pdf" aria-label="DOCX, TXT yoki PDF faylini tanlang" required>
+            <input id="importDocxFile" class="document-upload-input" type="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/png,image/jpeg,image/webp" aria-label="DOCX, TXT, PDF yoki rasm faylini tanlang" required>
             <span class="document-upload-content">
               <span class="document-upload-icon" aria-hidden="true">↑</span>
-              <span class="document-upload-copy"><strong id="selectedFileName">Faylni tanlang yoki shu yerga tashlang</strong><small>DOCX, TXT yoki PDF · Savol va javob kaliti faylda bo‘lishi kerak</small></span>
+              <span class="document-upload-copy"><strong id="selectedFileName">Faylni tanlang yoki shu yerga tashlang</strong><small>DOCX, TXT, PDF, PNG, JPG, JPEG yoki WEBP</small></span>
               <span class="document-upload-action">Fayl tanlash</span>
             </span>
           </span>
           <span class="upload-formats" aria-label="Qo‘llab-quvvatlanadigan formatlar">
             <span class="upload-format supported">DOCX · qo‘llanadi</span>
             <span class="upload-format supported">TXT · qo‘llanadi</span>
-            <span class="upload-format unsupported">PDF · hozircha yo‘q</span>
+            <span class="upload-format supported">PDF · matn qabul qilinadi</span>
+            <span class="upload-format supported">PNG/JPG/WEBP · rasm savoli</span>
           </span>
         </label>
-        <p class="maker-description maker-wide">DOCX va TXT dan savollar, A–D variantlari va “Javoblar kaliti” import qilinadi. Import avvalgi qo‘lda tuzilgan/import testini almashtiradi va darhol boshlaydi; asosiy OOP testi o‘zgarmaydi. PDF matnini o‘qish uchun qo‘shimcha PDF kutubxonasi kerak; bu sahifada hozircha qo‘llab-quvvatlanmaydi.</p>
+        <span class="upload-preview maker-wide" id="imagePreview" hidden>
+          <img id="imagePreviewContent" alt="Tanlangan savol rasmi">
+          <span class="upload-preview-name" id="imagePreviewName"></span>
+          <button class="upload-preview-remove" id="removeImagePreview" type="button">Rasmni olib tashlash</button>
+        </span>
+        <p class="maker-description maker-wide">DOCX, TXT va PDF matnidan savol, A–D variantlari va “Javoblar kaliti” import qilinadi. Rasmda OCR mavjud emas: rasm savol sifatida ko‘rsatiladi, variant va to‘g‘ri javobni pastdagi formaga kiriting. Import avvalgi qo‘lda tuzilgan/import testini almashtiradi; asosiy OOP testi o‘zgarmaydi.</p>
         <div class="maker-actions maker-wide">
           <button class="btn btn-secondary" id="importDocxButton" type="submit">Hujjatni import qilib boshlash</button>
         </div>
@@ -280,7 +299,9 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
           <p>Every Saturday, Emma goes to a park with her friend Lucy. Last weekend, while Lucy was taking pictures of flowers, Emma noticed a beautiful bird in a tree. She took several photos of it.</p>
           <p>Emma wants to improve her photography skills. Next summer, she is going to join a photography course. She hopes to become a professional photographer one day.</p>
         </article>
+        <img class="question-image" id="questionImage" alt="" hidden>
         <h2 class="question" id="questionText" tabindex="-1"></h2>
+        <p class="answer-key-notice" id="answerKeyNotice" role="status" aria-live="polite" hidden></p>
         <div class="options" id="options"></div>
         <section class="english-writing" id="englishWriting" hidden>
           <h3>Part 3 — Writing: My Future Plans</h3>
@@ -334,7 +355,7 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
   <section id="results">
     <div class="results-card">
       <div class="results-banner"><div class="score-head"><div class="score-circle" id="scoreCircle"><strong id="scorePercent">0%</strong></div><div class="score-info"><h2 id="resultTitle">Natijangiz tayyor!</h2><p id="resultSummary"></p></div></div></div>
-      <div class="result-stats"><div class="result-stat"><small>To‘g‘ri javoblar</small><strong class="correct" id="correctCount">0</strong></div><div class="result-stat"><small>Noto‘g‘ri javoblar</small><strong class="wrong" id="wrongCount">0</strong></div><div class="result-stat"><small>Javobsiz savollar</small><strong class="unanswered" id="emptyCount">0</strong></div></div>
+      <div class="result-stats"><div class="result-stat"><small>To‘g‘ri javoblar</small><strong class="correct" id="correctCount">0</strong></div><div class="result-stat"><small>Noto‘g‘ri javoblar</small><strong class="wrong" id="wrongCount">0</strong></div><div class="result-stat"><small>Javobsiz savollar</small><strong class="unanswered" id="emptyCount">0</strong></div><div class="result-stat"><small>Kalitsiz savollar</small><strong class="not-graded" id="ungradedCount">0</strong></div></div>
       <div class="review-head"><h3>Javoblar tahlili</h3><div class="review-filter"><button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">Barchasi</button><button class="filter-btn" data-filter="wrong" onclick="setFilter('wrong',this)">Xatolar</button><button class="filter-btn" data-filter="empty" onclick="setFilter('empty',this)">Javobsiz</button></div></div>
       <div class="review-list" id="reviewList"></div>
       <div class="bottom-actions"><button class="btn btn-primary" type="button" onclick="restartQuiz()">↻ Qayta boshlash</button><button class="btn btn-secondary" type="button" onclick="window.print()">Natijani chop etish</button></div>
@@ -346,7 +367,7 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
 </div>
 <script src="oop-questions.js"></script>
 <script>
-const QUESTIONS = window.OOP_QUESTIONS;
+const QUESTIONS = window.OOP_QUESTIONS.slice();
 let answers = Array(QUESTIONS.length).fill(null);
 let current = 0;
 let activeFilter = 'all';
@@ -448,6 +469,8 @@ let englishAnswers = [];
 const CUSTOM_STORAGE_KEY = 'public-custom-quiz-questions';
 let customQuestions = (()=>{try{return JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY)||'[]').filter(q=>q&&typeof q.text==='string'&&Array.isArray(q.options)&&q.options.length===4&&q.answer);}catch(error){return [];}})();
 let customAnswers = Array(customQuestions.length).fill(null);
+let pendingQuestionImage='';
+let pendingQuestionImageName='';
 const HTML_LEVEL_QUESTION_IDS = {
   beginner: [1,2,3,4,5,6,7,9,10,11,12,16,17,18,19,20,21,22,27,28],
   intermediate: [8,13,14,15,23,24,25,26,29,30,31,33,34,36,37,42,45],
@@ -518,6 +541,10 @@ function renderMakerQuestions(){
   customQuestions.forEach((question,index)=>{
     const item=document.createElement('li');item.className='maker-question';
     const label=document.createElement('span');label.textContent=`${index+1}. ${question.text}`;
+      if(question.image){
+        const image=document.createElement('span');image.textContent=' · Rasm biriktirilgan';
+        label.append(image);
+      }
     const remove=document.createElement('button');remove.type='button';remove.className='maker-remove';remove.textContent='O‘chirish';
     remove.setAttribute('aria-label',`${index+1}-savolni o‘chirish`);
     remove.addEventListener('click',()=>removeCustomQuestion(index));
@@ -568,20 +595,18 @@ function parseQuizDocument(text){
   }
   if(current)questions.push(current);
   if(!questions.length)throw new Error('Hujjatda raqamlangan savollar topilmadi.');
-  if(!answerKey.size)throw new Error('Hujjatda “Javoblar kaliti” topilmadi.');
   for(let i=0;i<questions.length;i++){
     const question=questions[i];
     if(question.number!==i+1)throw new Error(`Savollar tartibida xato: ${i+1}-savol o‘rnida ${question.number}-savol topildi.`);
     if(question.options.length!==4||['A','B','C','D'].some(key=>!question.options.some(option=>option.key===key))){
       throw new Error(`${question.number}-savolda A, B, C va D variantlarining barchasi bo‘lishi kerak.`);
     }
-    if(!answerKey.has(question.number))throw new Error(`${question.number}-savol uchun javoblar kalitida javob yo‘q.`);
-    question.answer=answerKey.get(question.number);
+    question.answer=answerKey.get(question.number)||null;
     question.id=question.number;
     question.explanation='';
   }
-  if(answerKey.size!==questions.length||[...answerKey.keys()].some(number=>number<1||number>questions.length)){
-    throw new Error('Javoblar kaliti savollar soniga mos emas.');
+  if([...answerKey.keys()].some(number=>number<1||number>questions.length)){
+    throw new Error('Javoblar kalitidagi savol raqamlari savollar soniga mos emas.');
   }
   return questions;
 }
@@ -627,9 +652,187 @@ async function readDocxParagraphs(file){
   const paragraphs=Array.from(xml.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','p'));
   return paragraphs.map(paragraph=>Array.from(paragraph.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','t')).map(node=>node.textContent).join('')).filter(Boolean).join('\n');
 }
+function decodePDFLiteral(value){
+  const bytes=[];
+  for(let i=0;i<value.length;i++){
+    let char=value[i];
+    if(char==='\\'){
+      const next=value[++i];
+      if(next==='n')char='\n';
+      else if(next==='r')char='\r';
+      else if(next==='t')char='\t';
+      else if(next==='b')char='\b';
+      else if(next==='f')char='\f';
+      else if(next==='\r'||next==='\n'){
+        if(next==='\r'&&value[i+1]==='\n')i++;
+        continue;
+      }else if(/[0-7]/.test(next||'')){
+        const octal=next+(value[i+1]||'')+(value[i+2]||'');
+        const matched=octal.match(/^[0-7]{1,3}/)[0];
+        char=String.fromCharCode(parseInt(matched,8));
+        i+=matched.length-1;
+      }else char=next||'';
+    }
+    bytes.push(char.charCodeAt(0)&255);
+  }
+  if(bytes[0]===0xfe&&bytes[1]===0xff){
+    let text='';
+    for(let i=2;i+1<bytes.length;i+=2)text+=String.fromCharCode((bytes[i]<<8)|bytes[i+1]);
+    return text;
+  }
+  return new TextDecoder('windows-1252').decode(new Uint8Array(bytes));
+}
+function decodePDFHex(value){
+  const hex=value.replace(/\s/g,'');
+  if(hex.length%2)throw new Error('PDF matnidagi kodlangan belgi buzilgan.');
+  const bytes=Uint8Array.from(hex.match(/.{2}/g)||[],pair=>parseInt(pair,16));
+  if(bytes[0]===0xfe&&bytes[1]===0xff){
+    let text='';
+    for(let i=2;i+1<bytes.length;i+=2)text+=String.fromCharCode((bytes[i]<<8)|bytes[i+1]);
+    return text;
+  }
+  return new TextDecoder('windows-1252').decode(bytes);
+}
+function readPDFStringAt(source,start){
+  if(source[start]==='<'){
+    const end=source.indexOf('>',start+1);
+    if(end<0)return null;
+    return {text:decodePDFHex(source.slice(start+1,end)),end:end+1};
+  }
+  if(source[start]!=='(')return null;
+  let depth=1,end=start+1;
+  for(;end<source.length&&depth;end++){
+    if(source[end]==='\\'){end++;continue;}
+    if(source[end]==='(')depth++;
+    else if(source[end]===')')depth--;
+  }
+  if(depth)return null;
+  return {text:decodePDFLiteral(source.slice(start+1,end-1)),end};
+}
+function extractPDFTextOperators(source){
+  const text=[];
+  const isWhitespace=character=>/\s/.test(character||'');
+  for(let offset=0;offset<source.length;){
+    if(source[offset]==='%'){
+      const newline=source.indexOf('\n',offset);
+      offset=newline<0?source.length:newline+1;
+      continue;
+    }
+    if(source[offset]==='('||(source[offset]==='<'&&source[offset+1]!=='<')){
+      const value=readPDFStringAt(source,offset);
+      if(value){
+        let operator=value.end;
+        while(isWhitespace(source[operator]))operator++;
+        if(source.slice(operator,operator+2)==='Tj')text.push(value.text);
+        offset=value.end;
+        continue;
+      }
+    }else if(source[offset]==='['){
+      let end=offset+1,depth=1,parts=[];
+      while(end<source.length&&depth){
+        if(source[end]==='('||(source[end]==='<'&&source[end+1]!=='<')){
+          const value=readPDFStringAt(source,end);
+          if(value){parts.push(value.text);end=value.end;continue;}
+        }
+        if(source[end]==='[')depth++;
+        else if(source[end]===']')depth--;
+        end++;
+      }
+      let operator=end;
+      while(isWhitespace(source[operator]))operator++;
+      if(!depth&&source.slice(operator,operator+2)==='TJ')text.push(parts.join(''));
+      offset=end;
+      continue;
+    }
+    offset++;
+  }
+  return text;
+}
+async function extractPDFText(file){
+  if(!file.size)throw new Error('Tanlangan PDF fayl bo‘sh.');
+  if(file.size>25*1024*1024)throw new Error('PDF fayl juda katta (25 MB dan oshmasin).');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const source=Array.from(bytes.slice(0,8),value=>String.fromCharCode(value)).join('');
+  if(!source.startsWith('%PDF-'))throw new Error('PDF faylining sarlavhasi noto‘g‘ri yoki fayl buzilgan.');
+  let pdf='';
+  for(let offset=0;offset<bytes.length;offset+=0x8000){
+    pdf+=String.fromCharCode(...bytes.subarray(offset,offset+0x8000));
+  }
+  if(/\/Encrypt\b/.test(pdf))throw new Error('Parolli yoki shifrlangan PDF fayllarini import qilib bo‘lmaydi.');
+  const streams=[];
+  const streamStart=/stream\r?\n/g;
+  let match;
+  while((match=streamStart.exec(pdf))){
+    const end=pdf.indexOf('endstream',streamStart.lastIndex);
+    if(end<0)throw new Error('PDF ichidagi oqim to‘liq emas.');
+    let stop=end;
+    if(pdf[stop-1]==='\n')stop--;
+    if(pdf[stop-1]==='\r')stop--;
+    const dictionary=pdf.slice(Math.max(0,match.index-512),match.index);
+    if(/\/FlateDecode\b/.test(dictionary)){
+      if(typeof DecompressionStream==='undefined')throw new Error('Brauzer PDF siqilgan matnini ochishni qo‘llab-quvvatlamaydi.');
+      const compressed=Uint8Array.from(pdf.slice(streamStart.lastIndex,stop),char=>char.charCodeAt(0)&255);
+      try{
+        const data=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+        streams.push(new TextDecoder('windows-1252').decode(data));
+      }catch(error){throw new Error('PDF ichidagi siqilgan ma’lumotni o‘qib bo‘lmadi; fayl buzilgan yoki siqish usuli qo‘llab-quvvatlanmaydi.');}
+    }else if(!/\/(?:DCTDecode|JPXDecode|CCITTFaxDecode|JBIG2Decode)\b/.test(dictionary)){
+      streams.push(pdf.slice(streamStart.lastIndex,stop));
+    }
+    streamStart.lastIndex=end+'endstream'.length;
+  }
+  const text=extractPDFTextOperators(streams.length?streams.join('\n'):pdf).join('\n').replace(/\u0000/g,'').trim();
+  if(!text)throw new Error('PDF ichidan taniladigan matn topilmadi. Agar bu skanerlangan hujjat bo‘lsa, OCR yoki TXT/DOCX formatidan foydalaning.');
+  return text;
+}
+async function prepareQuestionImage(file){
+  if(!file.size)throw new Error('Tanlangan rasm bo‘sh.');
+  if(file.size>15*1024*1024)throw new Error('Rasm fayli juda katta (15 MB dan oshmasin).');
+  if(!/^image\/(?:png|jpeg|webp)$/.test(file.type))throw new Error('Faqat PNG, JPG, JPEG yoki WEBP rasmlari qo‘llab-quvvatlanadi.');
+  const original=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('Rasm faylini o‘qib bo‘lmadi.'));
+    reader.readAsDataURL(file);
+  });
+  const image=await new Promise((resolve,reject)=>{
+    const element=new Image();
+    element.onload=()=>resolve(element);
+    element.onerror=()=>reject(new Error('Rasm formatini ochib bo‘lmadi; boshqa rasm faylini sinab ko‘ring.'));
+    element.src=original;
+  });
+  if(!image.naturalWidth||!image.naturalHeight)throw new Error('Rasmning o‘lchamlari noto‘g‘ri.');
+  const scale=Math.min(1,1400/image.naturalWidth,1400/image.naturalHeight);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+  const dataUrl=canvas.toDataURL('image/webp',0.82);
+  if(!dataUrl.startsWith('data:image/'))throw new Error('Brauzer rasmni saqlash uchun tayyorlay olmadi.');
+  return dataUrl;
+}
+function clearPendingQuestionImage(){
+  pendingQuestionImage='';
+  pendingQuestionImageName='';
+  $('imagePreviewContent').removeAttribute('src');
+  $('imagePreviewName').textContent='';
+  $('imagePreview').hidden=true;
+  updateDocumentSelection();
+}
 function updateDocumentSelection(){
   const file=$('importDocxFile').files[0];
-  $('selectedFileName').textContent=file?file.name:'Faylni tanlang yoki shu yerga tashlang';
+  const imagePending=!!pendingQuestionImage;
+  $('selectedFileName').textContent=file?file.name:imagePending?pendingQuestionImageName:'Faylni tanlang yoki shu yerga tashlang';
+  $('importDocxButton').textContent=imagePending?'Rasmni savolga biriktirish':'Hujjatni import qilib boshlash';
+}
+function showImagePreview(dataUrl,name){
+  pendingQuestionImage=dataUrl;
+  pendingQuestionImageName=name;
+  $('imagePreviewContent').src=dataUrl;
+  $('imagePreviewName').textContent=`${name} · OCR mavjud emas; rasm qo‘lda tuziladigan savolga biriktiriladi.`;
+  $('imagePreview').hidden=false;
+  $('selectedFileName').textContent=name;
+  $('importDocxButton').textContent='Rasmni savolga biriktirish';
 }
 function handleDocumentDrop(event){
   event.preventDefault();
@@ -647,12 +850,26 @@ async function importDocxQuestions(event){
   button.disabled=true;button.textContent='Import qilinmoqda…';status.textContent='';
   try{
     const extension=file.name.toLowerCase().split('.').pop();
+    if(['png','jpg','jpeg','webp'].includes(extension)){
+      const image=await prepareQuestionImage(file);
+      showImagePreview(image,file.name);
+      $('importDocxFile').value='';
+      openCustomTest();
+      $('customMaker').querySelector('input[name="question"]').focus({preventScroll:true});
+      status.textContent='Rasm yuklandi. OCR kutubxonasi mavjud emas: savol matni, 4 ta javob varianti va to‘g‘ri javobni kiriting, so‘ng “Savolni qo‘shish” tugmasini bosing.';
+      return;
+    }
     let text;
     if(extension==='docx')text=await readDocxParagraphs(file);
     else if(extension==='txt')text=await file.text();
-    else if(extension==='pdf')throw new Error('PDF matnini import qilish bu sahifada qo‘llab-quvvatlanmaydi. Faylni DOCX yoki TXT formatida saqlab qayta urinib ko‘ring.');
-    else throw new Error('Fayl formati qo‘llab-quvvatlanmaydi. DOCX yoki TXT fayl tanlang.');
-    const imported=parseQuizDocument(text);
+    else if(extension==='pdf')text=await extractPDFText(file);
+    else throw new Error('Fayl formati qo‘llab-quvvatlanmaydi. DOCX, TXT, PDF, PNG, JPG, JPEG yoki WEBP fayl tanlang.');
+    let imported;
+    try{imported=parseQuizDocument(text);}
+    catch(error){
+      if(extension==='pdf')throw new Error(`PDF matni chiqarildi, lekin savol/javob formati yoki javoblar kalitini aniqlab bo‘lmadi. ${error.message} Skanerlangan PDF uchun OCR yoki DOCX/TXT versiyasidan foydalaning.`);
+      throw error;
+    }
     customQuestions.splice(0,customQuestions.length);
     customAnswers=[];
     imported.forEach((question,index)=>{
@@ -664,12 +881,14 @@ async function importDocxQuestions(event){
     event.currentTarget.reset();
     $('importDocxFile').value='';
     updateDocumentSelection();
+    clearPendingQuestionImage();
     startCustomTest();
-    status.textContent=`${imported.length} ta savol, javob variantlari va javob kaliti import qilindi. Test avtomatik boshlandi.`;
+    const unkeyed=imported.filter(question=>!question.answer).length;
+    status.textContent=`${imported.length} ta savol va javob variantlari import qilindi. ${unkeyed?`${unkeyed} ta savolda kalit yo‘q; bu savollar avtomatik baholanmaydi. `:'Javob kaliti topildi. '}Test avtomatik boshlandi.`;
   }catch(error){
     status.textContent=error instanceof Error?error.message:'Hujjatni import qilishda noma’lum xato yuz berdi.';
   }finally{
-    button.disabled=false;button.textContent='Hujjatni import qilib boshlash';
+    button.disabled=false;updateDocumentSelection();
   }
 }
 function addCustomQuestion(event){
@@ -679,12 +898,14 @@ function addCustomQuestion(event){
   customQuestions.push({
     id:customQuestions.length+1,section:data.get('topic').trim()||'Mening testim',
     text:data.get('question').trim(),options,answer:data.get('correct'),
-    explanation:data.get('explanation').trim()
+    explanation:data.get('explanation').trim(),
+    ...(pendingQuestionImage?{image:pendingQuestionImage,imageName:pendingQuestionImageName}:{})
   });
   customAnswers.push(null);
   event.currentTarget.reset();
   saveCustomQuestions();
   renderMakerQuestions();
+  clearPendingQuestionImage();
   $('customTestChoice').textContent=`Mening testim · ${customQuestions.length}`;
 }
 function removeCustomQuestion(index){
@@ -763,6 +984,19 @@ function render(){
   $('qCount').textContent=`SAVOL ${String(current+1).padStart(3,'0')} / ${QUESTIONS.length}`;
   $('currentStat').textContent=`${current+1} / ${QUESTIONS.length}`;
   $('questionText').textContent=q.text;
+  $('answerKeyNotice').hidden=!(activeTest==='custom'&&!q.answer);
+  if(activeTest==='custom'&&!q.answer){
+    $('answerKeyNotice').textContent='Bu savol uchun javob kaliti yo‘q. Javobingiz belgilanadi, ammo avtomatik baholanmaydi.';
+  }
+  const questionImage=$('questionImage');
+  if(activeTest==='custom'&&q.image){
+    questionImage.src=q.image;
+    questionImage.alt=q.imageName?`Savol rasmi: ${q.imageName}`:'Savol rasmi';
+    questionImage.hidden=false;
+  }else{
+    questionImage.removeAttribute('src');
+    questionImage.hidden=true;
+  }
   $('readingPassage').hidden=!(activeTest==='english'&&q.id>=31&&q.id<=35);
   $('englishWriting').hidden=!(activeTest==='english'&&current===QUESTIONS.length-1);
   const options=$('options'); options.replaceChildren();
@@ -826,14 +1060,19 @@ function finishQuiz(){
 function closeModal(){$('finishModal').classList.add('hidden');}
 function confirmFinish(){closeModal();showResults();}
 function showResults(){
-  const empty=answers.filter(a=>!a).length;let correct=0,wrong=0;
-  QUESTIONS.forEach((q,i)=>{if(answers[i]===q.answer)correct++;else if(answers[i])wrong++;});
-  const pct=Math.round(correct/QUESTIONS.length*100);
+  const empty=answers.filter(a=>!a).length;
+  const unkeyed=QUESTIONS.filter(question=>!question.answer).length;
+  let correct=0,wrong=0;
+  QUESTIONS.forEach((q,i)=>{if(!q.answer)return;if(answers[i]===q.answer)correct++;else if(answers[i])wrong++;});
+  const graded=QUESTIONS.length-unkeyed;
+  const pct=graded?Math.round(correct/graded*100):null;
   $('testView').style.display='none';$('results').style.display='block';
-  $('scoreCircle').style.setProperty('--pct',pct+'%');$('scorePercent').textContent=pct+'%';
-  $('resultTitle').textContent=pct>=90?'Zo‘r natija!':pct>=75?'Juda yaxshi!':pct>=60?'Yaxshi harakat!':'Test yakunlandi';
-  $('resultSummary').textContent=`${QUESTIONS.length} ta savoldan ${correct} tasiga to‘g‘ri javob berdingiz. Natijangiz — ${pct}%.`;
-  $('correctCount').textContent=correct;$('wrongCount').textContent=wrong;$('emptyCount').textContent=empty;
+  $('scoreCircle').style.setProperty('--pct',(pct||0)+'%');$('scorePercent').textContent=pct===null?'—':pct+'%';
+  $('resultTitle').textContent=pct===null?'Avtomatik baholash yo‘q':pct>=90?'Zo‘r natija!':pct>=75?'Juda yaxshi!':pct>=60?'Yaxshi harakat!':'Test yakunlandi';
+  $('resultSummary').textContent=pct===null
+    ?`Bu test uchun javoblar kaliti mavjud emas. ${QUESTIONS.length-empty} ta javob berildi, ular avtomatik baholanmaydi.`
+    :`${graded} ta kalitli savoldan ${correct} tasi to‘g‘ri (${pct}%). ${unkeyed?`${unkeyed} ta kalitsiz savol avtomatik baholanmadi.`:''}`;
+  $('correctCount').textContent=correct;$('wrongCount').textContent=wrong;$('emptyCount').textContent=empty;$('ungradedCount').textContent=unkeyed;
   activeFilter='all';document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
   renderReview();$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -841,22 +1080,27 @@ function setFilter(filter,btn){activeFilter=filter;document.querySelectorAll('.f
 function renderReview(){
   const list=$('reviewList');list.replaceChildren();let shown=0;
   QUESTIONS.forEach((q,i)=>{
-    const chosen=answers[i],isCorrect=chosen===q.answer,isEmpty=!chosen;
-    if(activeFilter==='wrong'&&(isCorrect||isEmpty))return;
+    const chosen=answers[i],isCorrect=!!q.answer&&chosen===q.answer,isWrong=!!q.answer&&!!chosen&&chosen!==q.answer,isEmpty=!chosen;
+    if(activeFilter==='wrong'&&!isWrong)return;
     if(activeFilter==='empty'&&!isEmpty)return;
     shown++;
     const item=document.createElement('article');item.className='review-item';
     const top=document.createElement('div');top.className='review-top';
     const title=document.createElement('h4');title.textContent=`${i+1}. ${q.text}`;
-    const status=document.createElement('span');status.className='status-pill '+(isEmpty?'empty':isCorrect?'ok':'bad');status.textContent=isEmpty?'Javobsiz':isCorrect?'To‘g‘ri':'Noto‘g‘ri';
+    const status=document.createElement('span');status.className='status-pill '+(isEmpty||!q.answer?'empty':isCorrect?'ok':'bad');status.textContent=!q.answer?'Kalit yo‘q':isEmpty?'Javobsiz':isCorrect?'To‘g‘ri':'Noto‘g‘ri';
     top.append(title,status);item.append(top);
+    if(q.image){
+      const image=document.createElement('img');image.className='review-image';image.src=q.image;
+      image.alt=q.imageName?`Savol rasmi: ${q.imageName}`:'Savol rasmi';item.append(image);
+    }
     const your=document.createElement('p');your.innerHTML='<strong>Sizning javobingiz:</strong> ';
     your.append(document.createTextNode(chosen?`${chosen}) ${q.options.find(o=>o.key===chosen).text}`:'Javob berilmagan'));
     const right=document.createElement('p');right.className='answer-right';right.innerHTML='<strong>To‘g‘ri javob:</strong> ';
-    const answer=q.options.find(o=>o.key===q.answer);right.append(document.createTextNode(`${q.answer}) ${answer.text}`));
+    const answer=q.answer?q.options.find(o=>o.key===q.answer):null;
+    right.append(document.createTextNode(answer?`${q.answer}) ${answer.text}`:'Javob kaliti yo‘q — avtomatik baholanmaydi.'));
     const explanation=document.createElement('p');explanation.className='explanation';
     const explanationLabel=document.createElement('strong');explanationLabel.textContent='Izoh: ';
-    const explanationText=activeTest==='english'?q.explanation:activeTest==='html'?q.explanation:activeTest==='custom'?(q.explanation||`Test tuzuvchisi to‘g‘ri javob sifatida ${answer.text} variantini belgilagan.`):explainPythonQuestion(q);
+    const explanationText=activeTest==='english'?q.explanation:activeTest==='html'?q.explanation:activeTest==='custom'?(q.explanation||(answer?`Test tuzuvchisi to‘g‘ri javob sifatida ${answer.text} variantini belgilagan.`:'Bu savol uchun javob kaliti yo‘q; tanlangan javob avtomatik tekshirilmaydi.')):explainPythonQuestion(q);
     explanation.append(explanationLabel,document.createTextNode(explanationText));
     item.append(your,right,explanation);list.appendChild(item);
   });
@@ -882,6 +1126,7 @@ document.addEventListener('keydown',e=>{
 document.querySelector('#makerForm').addEventListener('submit',addCustomQuestion);
 document.querySelector('#importDocxForm').addEventListener('submit',importDocxQuestions);
 $('importDocxFile').addEventListener('change',updateDocumentSelection);
+$('removeImagePreview').addEventListener('click',clearPendingQuestionImage);
 $('documentUpload').addEventListener('dragover',event=>{event.preventDefault();$('documentUpload').classList.add('drag-over');});
 $('documentUpload').addEventListener('dragleave',event=>{if(!$('documentUpload').contains(event.relatedTarget))$('documentUpload').classList.remove('drag-over');});
 $('documentUpload').addEventListener('drop',handleDocumentDrop);
