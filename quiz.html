@@ -221,12 +221,12 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
         </div>
       </form>
       <form class="maker-form" id="importDocxForm">
-        <label class="maker-field maker-wide">DOCX hujjatidan savollarni import qilish
-          <input id="importDocxFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+        <label class="maker-field maker-wide">Hujjatdan savollarni import qilish (DOCX, TXT yoki PDF)
+          <input id="importDocxFile" type="file" accept=".docx,.txt,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,application/pdf" required>
         </label>
-        <p class="maker-description maker-wide">Savollar, A–D variantlari va hujjat oxiridagi “Javoblar kaliti” mavjud testga qo‘shiladi. Import qilingan test shu brauzerda saqlanadi.</p>
+        <p class="maker-description maker-wide">DOCX va TXT dan savollar, A–D variantlari va “Javoblar kaliti” import qilinadi. Import yangi testni almashtiradi va darhol boshlaydi. PDF matnini o‘qish uchun qo‘shimcha PDF kutubxonasi kerak; bu sahifada hozircha qo‘llab-quvvatlanmaydi.</p>
         <div class="maker-actions maker-wide">
-          <button class="btn btn-secondary" id="importDocxButton" type="submit">DOCX import qilish</button>
+          <button class="btn btn-secondary" id="importDocxButton" type="submit">Hujjatni import qilib boshlash</button>
         </div>
       </form>
       <p class="maker-status" id="importStatus" role="status" aria-live="polite"></p>
@@ -424,8 +424,8 @@ function getHtmlQuestions(level){
   const ids=new Set(HTML_LEVEL_QUESTION_IDS[level]);
   return HTML_QUESTIONS.filter(question=>ids.has(question.id));
 }
-function selectTest(test){
-  if(test===activeTest||(test==='custom'&&!customQuestions.length))return;
+function selectTest(test,force=false){
+  if((test===activeTest&&!force)||(test==='custom'&&!customQuestions.length))return;
   activeTest=test;
   const isHtml=test==='html',isEnglish=test==='english',isCustom=test==='custom';
   if(isHtml)activeHtmlLevel='all';
@@ -596,23 +596,31 @@ async function readDocxParagraphs(file){
 async function importDocxQuestions(event){
   event.preventDefault();
   const file=$('importDocxFile').files[0],button=$('importDocxButton'),status=$('importStatus');
-  if(!file){status.textContent='DOCX faylini tanlang.';return;}
+  if(!file){status.textContent='DOCX yoki TXT faylini tanlang.';return;}
   button.disabled=true;button.textContent='Import qilinmoqda…';status.textContent='';
   try{
-    const text=await readDocxParagraphs(file),imported=parseQuizDocument(text);
-    const firstId=customQuestions.length+1;
+    const extension=file.name.toLowerCase().split('.').pop();
+    let text;
+    if(extension==='docx')text=await readDocxParagraphs(file);
+    else if(extension==='txt')text=await file.text();
+    else if(extension==='pdf')throw new Error('PDF matnini import qilish bu sahifada qo‘llab-quvvatlanmaydi. Faylni DOCX yoki TXT formatida saqlab qayta urinib ko‘ring.');
+    else throw new Error('Fayl formati qo‘llab-quvvatlanmaydi. DOCX yoki TXT fayl tanlang.');
+    const imported=parseQuizDocument(text);
+    customQuestions.splice(0,customQuestions.length);
+    customAnswers=[];
     imported.forEach((question,index)=>{
-      customQuestions.push({...question,id:firstId+index});
+      customQuestions.push({...question,id:index+1});
       customAnswers.push(null);
     });
     saveCustomQuestions();
     renderMakerQuestions();
-    status.textContent=`${imported.length} ta savol, javob variantlari va javob kaliti import qilindi. “Mening testim” orqali testni boshlashingiz mumkin.`;
     event.currentTarget.reset();
+    startCustomTest();
+    status.textContent=`${imported.length} ta savol, javob variantlari va javob kaliti import qilindi. Test avtomatik boshlandi.`;
   }catch(error){
     status.textContent=error instanceof Error?error.message:'DOCX faylini import qilishda noma’lum xato yuz berdi.';
   }finally{
-    button.disabled=false;button.textContent='DOCX import qilish';
+    button.disabled=false;button.textContent='Hujjatni import qilib boshlash';
   }
 }
 function addCustomQuestion(event){
@@ -644,7 +652,7 @@ function removeCustomQuestion(index){
 function startCustomTest(){
   if(!customQuestions.length)return;
   customAnswers=Array(customQuestions.length).fill(null);
-  selectTest('custom');
+  selectTest('custom',true);
   $('customMaker').open=false;
   $('quizCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
