@@ -220,6 +220,16 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
           <button class="btn btn-primary" id="startCustomTest" type="button" disabled onclick="startCustomTest()">Testni boshlash</button>
         </div>
       </form>
+      <form class="maker-form" id="importDocxForm">
+        <label class="maker-field maker-wide">DOCX hujjatidan savollarni import qilish
+          <input id="importDocxFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+        </label>
+        <p class="maker-description maker-wide">Savollar, A–D variantlari va hujjat oxiridagi “Javoblar kaliti” mavjud testga qo‘shiladi. Import qilingan test shu brauzerda saqlanadi.</p>
+        <div class="maker-actions maker-wide">
+          <button class="btn btn-secondary" id="importDocxButton" type="submit">DOCX import qilish</button>
+        </div>
+      </form>
+      <p class="maker-status" id="importStatus" role="status" aria-live="polite"></p>
       <p class="maker-status" id="makerStatus" aria-live="polite">Hozircha savol qo‘shilmagan.</p>
       <ol class="maker-questions" id="makerQuestions"></ol>
     </details>
@@ -488,6 +498,123 @@ function renderMakerQuestions(){
 function saveCustomQuestions(){
   try{localStorage.setItem(CUSTOM_STORAGE_KEY,JSON.stringify(customQuestions));}catch(error){}
 }
+function parseQuizDocument(text){
+  const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const questions=[],answerKey=new Map();
+  let section='Hujjatdan import qilingan test',current=null,inAnswerKey=false;
+  for(const line of lines){
+    if(/^javoblar\s+kaliti$/i.test(line)){inAnswerKey=true;continue;}
+    if(inAnswerKey){
+      const match=line.match(/^(\d+)\s*[.)]\s*([A-D])(?:\s*[\).:]\s*(.*))?$/i);
+      if(match){
+        const number=Number(match[1]),answer=match[2].toUpperCase();
+        if(answerKey.has(number))throw new Error(`${number}-savol javobi kalitda takrorlangan.`);
+        answerKey.set(number,answer);
+      }
+      continue;
+    }
+    if(/^\d+[-–]\s*dars\b/i.test(line)){
+      if(current){questions.push(current);current=null;}
+      section=line;
+      continue;
+    }
+    const questionMatch=line.match(/^(\d+)[.)]\s+(.+)$/);
+    if(questionMatch){
+      if(current)questions.push(current);
+      current={number:Number(questionMatch[1]),section,text:questionMatch[2],options:[]};
+      continue;
+    }
+    const optionMatch=line.match(/^([A-D])[\).]\s*(.+)$/i);
+    if(optionMatch&&current){
+      const key=optionMatch[1].toUpperCase();
+      if(current.options.some(option=>option.key===key))throw new Error(`${current.number}-savolda ${key} varianti takrorlangan.`);
+      current.options.push({key,text:optionMatch[2]});
+      continue;
+    }
+  }
+  if(current)questions.push(current);
+  if(!questions.length)throw new Error('Hujjatda raqamlangan savollar topilmadi.');
+  if(!answerKey.size)throw new Error('Hujjatda “Javoblar kaliti” topilmadi.');
+  for(let i=0;i<questions.length;i++){
+    const question=questions[i];
+    if(question.number!==i+1)throw new Error(`Savollar tartibida xato: ${i+1}-savol o‘rnida ${question.number}-savol topildi.`);
+    if(question.options.length!==4||['A','B','C','D'].some(key=>!question.options.some(option=>option.key===key))){
+      throw new Error(`${question.number}-savolda A, B, C va D variantlarining barchasi bo‘lishi kerak.`);
+    }
+    if(!answerKey.has(question.number))throw new Error(`${question.number}-savol uchun javoblar kalitida javob yo‘q.`);
+    question.answer=answerKey.get(question.number);
+    question.id=question.number;
+    question.explanation='';
+  }
+  if(answerKey.size!==questions.length||[...answerKey.keys()].some(number=>number<1||number>questions.length)){
+    throw new Error('Javoblar kaliti savollar soniga mos emas.');
+  }
+  return questions;
+}
+async function readDocxParagraphs(file){
+  if(!file.name.toLowerCase().endsWith('.docx'))throw new Error('Faqat .docx hujjatlari qo‘llab-quvvatlanadi. PDF va TXT import qilinmaydi.');
+  if(!file.size)throw new Error('Tanlangan fayl bo‘sh.');
+  const buffer=await file.arrayBuffer(),view=new DataView(buffer);
+  let endOffset=-1;
+  for(let offset=Math.max(0,buffer.byteLength-65557);offset<=buffer.byteLength-22;offset++){
+    if(view.getUint32(offset,true)===0x06054b50)endOffset=offset;
+  }
+  if(endOffset<0)throw new Error('Fayl DOCX emas yoki buzilgan ZIP arxivi.');
+  const entryCount=view.getUint16(endOffset+10,true);
+  let cursor=view.getUint32(endOffset+16,true),documentBytes=null;
+  for(let i=0;i<entryCount;i++){
+    if(cursor+46>buffer.byteLength||view.getUint32(cursor,true)!==0x02014b50)throw new Error('DOCX faylining arxiv tuzilmasi buzilgan.');
+    const flags=view.getUint16(cursor+8,true),method=view.getUint16(cursor+10,true);
+    const compressedSize=view.getUint32(cursor+20,true),nameLength=view.getUint16(cursor+28,true);
+    const extraLength=view.getUint16(cursor+30,true),commentLength=view.getUint16(cursor+32,true);
+    const localOffset=view.getUint32(cursor+42,true);
+    const name=new TextDecoder().decode(new Uint8Array(buffer,cursor+46,nameLength));
+    if(name==='word/document.xml'){
+      if(flags&1)throw new Error('Parolli yoki shifrlangan DOCX fayllarini import qilib bo‘lmaydi.');
+      if(localOffset+30>buffer.byteLength||view.getUint32(localOffset,true)!==0x04034b50)throw new Error('DOCX hujjat qismi buzilgan.');
+      const dataOffset=localOffset+30+view.getUint16(localOffset+26,true)+view.getUint16(localOffset+28,true);
+      if(dataOffset+compressedSize>buffer.byteLength)throw new Error('DOCX hujjat ma’lumotlari to‘liq emas.');
+      const compressed=new Uint8Array(buffer,dataOffset,compressedSize);
+      if(method===0)documentBytes=compressed;
+      else if(method===8){
+        if(typeof DecompressionStream==='undefined')throw new Error('Brauzer DOCX siqilgan fayllarini ochishni qo‘llab-quvvatlamaydi.');
+        try{
+          const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          documentBytes=new Uint8Array(await new Response(stream).arrayBuffer());
+        }catch(error){throw new Error('DOCX faylini ochib bo‘lmadi yoki siqish usuli qo‘llab-quvvatlanmaydi.');}
+      }else throw new Error('DOCX faylida qo‘llab-quvvatlanmaydigan siqish usuli bor.');
+      break;
+    }
+    cursor+=46+nameLength+extraLength+commentLength;
+  }
+  if(!documentBytes)throw new Error('DOCX faylida word/document.xml hujjati topilmadi.');
+  const xml=new DOMParser().parseFromString(new TextDecoder().decode(documentBytes),'application/xml');
+  if(xml.querySelector('parsererror'))throw new Error('DOCX hujjatidagi XML ma’lumotlari noto‘g‘ri.');
+  const paragraphs=Array.from(xml.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','p'));
+  return paragraphs.map(paragraph=>Array.from(paragraph.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','t')).map(node=>node.textContent).join('')).filter(Boolean).join('\n');
+}
+async function importDocxQuestions(event){
+  event.preventDefault();
+  const file=$('importDocxFile').files[0],button=$('importDocxButton'),status=$('importStatus');
+  if(!file){status.textContent='DOCX faylini tanlang.';return;}
+  button.disabled=true;button.textContent='Import qilinmoqda…';status.textContent='';
+  try{
+    const text=await readDocxParagraphs(file),imported=parseQuizDocument(text);
+    const firstId=customQuestions.length+1;
+    imported.forEach((question,index)=>{
+      customQuestions.push({...question,id:firstId+index});
+      customAnswers.push(null);
+    });
+    saveCustomQuestions();
+    renderMakerQuestions();
+    status.textContent=`${imported.length} ta savol, javob variantlari va javob kaliti import qilindi. “Mening testim” orqali testni boshlashingiz mumkin.`;
+    event.currentTarget.reset();
+  }catch(error){
+    status.textContent=error instanceof Error?error.message:'DOCX faylini import qilishda noma’lum xato yuz berdi.';
+  }finally{
+    button.disabled=false;button.textContent='DOCX import qilish';
+  }
+}
 function addCustomQuestion(event){
   event.preventDefault();
   const data=new FormData(event.currentTarget);
@@ -696,6 +823,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}
 });
 document.querySelector('#makerForm').addEventListener('submit',addCustomQuestion);
+document.querySelector('#importDocxForm').addEventListener('submit',importDocxQuestions);
 $('themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme!=='dark'));
 $('writingAnswer').addEventListener('input',()=>{
   const words=$('writingAnswer').value.trim()?$('writingAnswer').value.trim().split(/\s+/).length:0;
