@@ -319,6 +319,18 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
           <span class="file-preview-copy"><strong id="filePreviewName"></strong><small id="filePreviewMeta"></small></span>
           <button class="file-preview-remove" id="removeSelectedFile" type="button" aria-label="Tanlangan faylni olib tashlash">Olib tashlash</button>
         </div>
+        <label class="maker-field">Mavzu (ixtiyoriy)
+          <input id="generateTopic" type="text" maxlength="80" placeholder="Masalan: O‘simlik hujayrasi">
+        </label>
+        <label class="maker-field">Savollar soni
+          <select id="generateCount">
+            <option value="30">30 ta</option>
+            <option value="50">50 ta</option>
+            <option value="100">100 ta</option>
+            <option value="120" selected>120 ta</option>
+          </select>
+        </label>
+        <p class="maker-description maker-wide">“Avtomatik test yaratish” fayl matnidan mahalliy savollar tuzadi. Fayl shu brauzerda qoladi. AI backend sozlangan bo‘lsa, savollar shu sayt serveri orqali yaratiladi.</p>
         <span class="upload-preview maker-wide" id="imagePreview" hidden>
           <img id="imagePreviewContent" alt="Tanlangan savol rasmi">
           <span class="upload-preview-name" id="imagePreviewName"></span>
@@ -326,6 +338,7 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
         </span>
         <p class="maker-description maker-wide">DOCX, TXT va matn ajratiladigan PDF fayllaridan savollar import qilinadi. PDF tekshiruvida sahifalar soni va matn ajratish holati ko‘rsatiladi. Skanerlangan PDF uchun OCR yoqilgan PDF yoki sahifa rasmlarini tanlang; OCR rasmlarda mavjud emas. Import avvalgi qo‘lda tuzilgan/import testini almashtiradi; asosiy OOP testi o‘zgarmaydi.</p>
         <div class="maker-actions maker-wide">
+          <button class="btn btn-primary" id="generateQuizButton" type="button">Fayldan avtomatik test yaratish</button>
           <button class="btn btn-secondary" id="importDocxButton" type="submit">Hujjatni import qilib boshlash</button>
         </div>
       </form>
@@ -414,6 +427,7 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
   <div class="modal"><div class="modal-icon">!</div><h3 id="modalTitle">Testni yakunlaysizmi?</h3><p id="modalText"></p><div class="modal-actions"><button class="btn btn-secondary" type="button" onclick="closeModal()">Davom etish</button><button class="btn btn-primary" type="button" onclick="confirmFinish()">Yakunlash</button></div></div>
 </div>
 <script src="oop-questions.js"></script>
+<script src="quiz-generator.js"></script>
 <script>
 const QUESTIONS = window.OOP_QUESTIONS.slice();
 let answers = Array(QUESTIONS.length).fill(null);
@@ -606,6 +620,12 @@ function renderMakerQuestions(){
 }
 function saveCustomQuestions(){
   try{localStorage.setItem(CUSTOM_STORAGE_KEY,JSON.stringify(customQuestions));}catch(error){}
+}
+function replaceCustomQuestions(questions){
+  customQuestions.splice(0,customQuestions.length,...questions.map((question,index)=>({...question,id:index+1})));
+  customAnswers=Array(customQuestions.length).fill(null);
+  saveCustomQuestions();
+  renderMakerQuestions();
 }
 function parseQuizDocument(text){
   const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
@@ -961,14 +981,7 @@ async function importDocxQuestions(event){
       if(extension==='pdf')throw new Error(`PDF tekshirildi: sahifalar ${pdfDetails.pageCount}; matn ajratildi, ammo savol-javob formati aniqlanmadi. ${error.message}`);
       throw error;
     }
-    customQuestions.splice(0,customQuestions.length);
-    customAnswers=[];
-    imported.forEach((question,index)=>{
-      customQuestions.push({...question,id:index+1});
-      customAnswers.push(null);
-    });
-    saveCustomQuestions();
-    renderMakerQuestions();
+    replaceCustomQuestions(imported);
     event.currentTarget.reset();
     $('importDocxFile').value='';
     updateDocumentSelection();
@@ -983,6 +996,42 @@ async function importDocxQuestions(event){
     updateImportProgress(2,'error');
   }finally{
     button.disabled=false;updateDocumentSelection();
+  }
+}
+async function generateQuizFromDocument(){
+  const file=$('importDocxFile').files[0],button=$('generateQuizButton');
+  if(!file){setImportStatus('Avtomatik test tuzish uchun avval DOCX, TXT yoki matnli PDF faylini tanlang.','warning');return;}
+  button.disabled=true;button.textContent='Test tuzilmoqda…';
+  setImportStatus('Fayl matnini o‘qib, savollar tayyorlayapmiz.','processing');
+  updateImportProgress(2);
+  try{
+    const extension=file.name.toLowerCase().split('.').pop();
+    let text;
+    if(extension==='docx')text=await readDocxParagraphs(file);
+    else if(extension==='txt')text=await file.text();
+    else if(extension==='pdf'){
+      const pdfDetails=await extractPDFText(file);
+      if(!pdfDetails.textExtractable)throw new Error(`PDF faylidan matn ajratib bo‘lmadi (${pdfDetails.pageCount} sahifa). Matnli yoki OCR yoqilgan PDF tanlang.`);
+      text=pdfDetails.text;
+    }else if(['png','jpg','jpeg','webp'].includes(extension)){
+      throw new Error('Rasmlardan savol matnini avtomatik o‘qib bo‘lmaydi. Matnli DOCX, TXT yoki PDF tanlang.');
+    }else throw new Error('Avtomatik test uchun DOCX, TXT yoki matnli PDF faylini tanlang.');
+
+    if(!text.trim())throw new Error('Faylda test tuzish uchun matn topilmadi.');
+    const topic=$('generateTopic').value.trim()||file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Fayl mavzusi';
+    const count=Number($('generateCount').value);
+    const questions=await QuizGenerator.generateQuestions({text,topic,count});
+    replaceCustomQuestions(questions);
+    clearPendingQuestionImage();
+    startCustomTest();
+    const generator=window.QUIZ_GENERATION_ENDPOINT?'AI backend':'mahalliy generator';
+    setImportStatus(`${questions.length} ta savol “${topic}” mavzusida ${generator} yordamida yaratildi; A–D variantlari tayyor.`,'success');
+    updateImportProgress(3,'success');
+  }catch(error){
+    setImportStatus(error instanceof Error?error.message:'Avtomatik test yaratishda xato yuz berdi.','error');
+    updateImportProgress(2,'error');
+  }finally{
+    button.disabled=false;button.textContent='Fayldan avtomatik test yaratish';
   }
 }
 function addCustomQuestion(event){
@@ -1224,6 +1273,7 @@ document.addEventListener('keydown',e=>{
 });
 document.querySelector('#makerForm').addEventListener('submit',addCustomQuestion);
 document.querySelector('#importDocxForm').addEventListener('submit',importDocxQuestions);
+$('generateQuizButton').addEventListener('click',generateQuizFromDocument);
 $('importDocxFile').addEventListener('change',updateDocumentSelection);
 $('removeImagePreview').addEventListener('click',()=>{
   clearPendingQuestionImage();
