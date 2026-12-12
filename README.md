@@ -1,6 +1,6 @@
 # Python, HTML va English Quiz
 
-O‘zbek tilidagi interaktiv dasturlash testlari sayti. Bosh sahifa (`index.html`) Python OOP bo‘yicha 100 ta savolli testni ochadi; HTML testida 50 ta, English testida 35 ta MC savol va Writing topshirig‘i bor.
+O‘zbek tilidagi interaktiv dasturlash testlari sayti. Bosh sahifa (`index.html`) Python OOP bo‘yicha 120 ta savolli testni ochadi; HTML testida 50 ta, English testida 35 ta MC savol va Writing topshirig‘i bor.
 
 ## Dasturlash testlari
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111a3b">
-<title>Python OOP Quiz — 100 ta interaktiv test</title>
+<title>Python OOP Quiz — 120 ta interaktiv test</title>
 <style>
 :root{
   --ink:#17213e;--muted:#74809b;--line:#e8ebf4;--paper:#fff;--bg:#f5f6fc;
@@ -243,8 +243,8 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
       <div class="hero-copy">
         <div class="eyebrow">Bilimingizni sinab ko‘ring</div>
         <h1 id="heroTitle">Python OOP<br>asoslari</h1>
-        <p id="heroDescription">Python OOP bo‘yicha 100 ta savol. Javoblarni tanlang va yakunda batafsil natijangizni ko‘ring.</p>
-        <div class="hero-chips"><span class="hero-chip" id="questionChip">✦ 100 ta savol</span><span class="hero-chip">◈ 4 ta variant</span><span class="hero-chip">✓ Yakuniy tahlil</span></div>
+        <p id="heroDescription">Python OOP bo‘yicha 120 ta savol. Javoblarni tanlang va yakunda batafsil natijangizni ko‘ring.</p>
+        <div class="hero-chips"><span class="hero-chip" id="questionChip">✦ 120 ta savol</span><span class="hero-chip">◈ 4 ta variant</span><span class="hero-chip">✓ Yakuniy tahlil</span></div>
       </div>
       <div class="code-art" aria-hidden="true"><div class="code-top"><i></i><i></i><i></i></div><div class="code-line" style="width:39%"></div><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div><div class="code-line"></div></div>
     </div>
@@ -347,9 +347,9 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
       <ol class="maker-questions" id="makerQuestions"></ol>
     </details>
     <div class="stats">
-      <div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5h12M8 12h12M8 19h12M3 5h.01M3 12h.01M3 19h.01"/></svg></div><div><small>Jami savollar</small><strong id="totalStat">100</strong></div></div>
-      <div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5 9.2 17 19 7"/></svg></div><div><small>Belgilangan</small><strong id="answeredStat">0 / 100</strong></div></div>
-      <div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><small>Hozirgi savol</small><strong id="currentStat">1 / 100</strong></div></div>
+      <div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5h12M8 12h12M8 19h12M3 5h.01M3 12h.01M3 19h.01"/></svg></div><div><small>Jami savollar</small><strong id="totalStat">120</strong></div></div>
+      <div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5 9.2 17 19 7"/></svg></div><div><small>Belgilangan</small><strong id="answeredStat">0 / 120</strong></div></div>
+      <div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><small>Hozirgi savol</small><strong id="currentStat">1 / 120</strong></div></div>
     </div>
     <div class="layout">
       <section class="quiz-card" id="quizCard" aria-live="polite">
@@ -399,12 +399,12 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
       <aside class="sidebar">
         <section class="side-card">
           <div class="side-heading"><h3>Test jarayoni</h3><span id="progressText">0%</span></div>
-          <div class="progress-numbers"><strong id="progressCount">0 <span style="font-size:12px;color:#9aa3b7;font-weight:650">/ 100</span></strong><span>javob berildi</span></div>
+          <div class="progress-numbers"><strong id="progressCount">0 <span style="font-size:12px;color:#9aa3b7;font-weight:650">/ 120</span></strong><span>javob berildi</span></div>
           <div class="track"><div class="bar" id="progressBar"></div></div>
           <p class="progress-note" id="remainingHint">Boshlash uchun javob variantini tanlang.</p>
         </section>
         <section class="side-card">
-          <div class="side-heading"><h3>Savollar xaritasi</h3><span id="mapCount">100 savol</span></div>
+          <div class="side-heading"><h3>Savollar xaritasi</h3><span id="mapCount">120 savol</span></div>
           <div class="gridnav" id="numberGrid" aria-label="Savol raqamlari"></div>
           <div class="legend"><span><i class="dot blue"></i>Hozirgi</span><span><i class="dot green"></i>Javoblangan</span><span><i class="dot"></i>Bo‘sh</span></div>
           <button class="btn btn-finish" type="button" onclick="finishQuiz()">Testni yakunlash <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></button>
@@ -427,6 +427,7 @@ main{width:min(1160px,100%);margin:-25px auto 0;padding:0 18px 52px;position:rel
   <div class="modal"><div class="modal-icon">!</div><h3 id="modalTitle">Testni yakunlaysizmi?</h3><p id="modalText"></p><div class="modal-actions"><button class="btn btn-secondary" type="button" onclick="closeModal()">Davom etish</button><button class="btn btn-primary" type="button" onclick="confirmFinish()">Yakunlash</button></div></div>
 </div>
 <script src="oop-questions.js"></script>
+<script src="oop-extra-questions.js"></script>
 <script src="quiz-generator.js"></script>
 <script>
 const QUESTIONS = window.OOP_QUESTIONS.slice();
@@ -559,7 +560,7 @@ function selectTest(test,force=false){
   $('brandMark').textContent=isEnglish?'EN':isHtml?'5':isCustom?'✎':'OOP';
   $('brandName').textContent=isEnglish?'ENGLISH QUIZ':isHtml?'HTML QUIZ':isCustom?'MENING TESTIM':'PYTHON OOP QUIZ';
   $('heroTitle').innerHTML=isEnglish?'English test<br>A2–B1+':isHtml?'HTML belgilash<br>tili asoslari':isCustom?'O‘zingiz tuzgan<br>test':'Python OOP<br>asoslari';
-  $('heroDescription').textContent=isEnglish?'Grammar va Reading bo‘limlari bo‘yicha 35 savol. Yakunda javoblar va izohlarni ko‘ring.':isHtml?'HTML bilimlaringizni boshlang‘ich, o‘rta yoki yuqori darajada sinang. Yakunda javoblar va izohlarni ko‘ring.':isCustom?'Test tuzish oynasida qo‘shgan savollaringizga javob bering va natijalarni ko‘ring.':'Python OOP bo‘yicha 100 ta savol. Javoblarni tanlang va yakunda batafsil natijangizni ko‘ring.';
+  $('heroDescription').textContent=isEnglish?'Grammar va Reading bo‘limlari bo‘yicha 35 savol. Yakunda javoblar va izohlarni ko‘ring.':isHtml?'HTML bilimlaringizni boshlang‘ich, o‘rta yoki yuqori darajada sinang. Yakunda javoblar va izohlarni ko‘ring.':isCustom?'Test tuzish oynasida qo‘shgan savollaringizga javob bering va natijalarni ko‘ring.':`Python OOP bo‘yicha ${total} ta savol. Javoblarni tanlang va yakunda batafsil natijangizni ko‘ring.`;
   document.title=`${isEnglish?'English':isHtml?'HTML':isCustom?'Mening':'Python OOP'} Quiz — ${total} ta interaktiv test`;
   $('customMaker').hidden=!isCustom;
   $('htmlLevelPicker').hidden=!isHtml;
