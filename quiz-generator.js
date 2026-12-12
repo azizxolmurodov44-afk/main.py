@@ -1,114 +1,166 @@
 (function (root) {
   "use strict";
 
-  const STOP_WORDS = new Set(
-    "ammo ana bilan bir birga bu bunda chunki esa ham har juda kabi kerak ko‘p lekin mana men mumkin o‘z orqali sabab sababli shunday siz uchun yoki yana yilda bo‘lgan bo‘ladi deyiladi deyilganda hisoblanadi hisoblanib".split(
-      " ",
-    ),
-  );
   const OPTION_KEYS = ["A", "B", "C", "D"];
+  const ARTICLE_TOPIC_PATTERN =
+    /\b(?:a\s*\/\s*an\s*\/\s*the|articles?|artikl(?:lar)?)\b/i;
+  const ARTICLE_PATTERN = /\b(a|an|the)\b/gi;
+  const NOISE_PATTERN =
+    /(?:@[\p{L}\d_]+|https?:\/\/|www\.|t\.me\/|\+?\d[\d\s().-]{7,}\d|a\s*\/\s*an\s*\/\s*the|\b(?:mashq|exercise|fill\s+in|complete\s+the|berilgan\s+bo[’'‘]?sh\s+joy|bo[’'‘]?sh\s+joy(?:lar)?|put\s+(?:a|an|the))\b)/iu;
 
   function getSentences(text) {
-    return text
-      .replace(/\s+/g, " ")
-      .split(/(?<=[.!?])\s+/u)
-      .map((sentence) => sentence.trim().replace(/^[-•\d.)\s]+/, ""))
-      .filter((sentence) => sentence.length >= 35 && sentence.length <= 260);
-  }
-
-  function getWords(text) {
-    return (text.match(/[\p{L}][\p{L}\p{M}'’\-]{3,}/gu) || [])
-      .map((word) => word.trim())
-      .filter((word) => word.length <= 28 && !STOP_WORDS.has(word.toLocaleLowerCase()));
-  }
-
-  function escapeRegExp(text) {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-
-  function makeQuestion(sentence, answerWord, distractors, topic, index) {
-    const wordPattern = new RegExp(`(^|[^\\p{L}\\p{M}])${escapeRegExp(answerWord)}(?=$|[^\\p{L}\\p{M}])`, "iu");
-    const clozeSentence = sentence.replace(wordPattern, "$1_____");
-    const options = [answerWord, ...distractors].map((text) => ({ text }));
-
-    for (let i = options.length - 1; i > 0; i--) {
-      const swapIndex = Math.floor(Math.random() * (i + 1));
-      [options[i], options[swapIndex]] = [options[swapIndex], options[i]];
+    const sentences = [];
+    for (const line of text.split(/\r?\n/)) {
+      for (const part of line.split(/(?<=[.!?])\s+/u)) {
+        const sentence = part.trim().replace(/^(?:[-•]|\d{1,3}[.)])\s*/, "");
+        if (
+          sentence.length < 18 ||
+          sentence.length > 320 ||
+          NOISE_PATTERN.test(sentence)
+        ) {
+          continue;
+        }
+        sentences.push(sentence);
+      }
     }
+    return [...new Set(sentences)];
+  }
 
-    const answerIndex = options.findIndex((option) => option.text === answerWord);
+  function shuffle(items) {
+    const result = items.slice();
+    for (let i = result.length - 1; i > 0; i--) {
+      const swapIndex = Math.floor(Math.random() * (i + 1));
+      [result[i], result[swapIndex]] = [result[swapIndex], result[i]];
+    }
+    return result;
+  }
+
+  function makeQuestion({ id, section, text, answerText, distractors, explanation }) {
+    const options = shuffle([answerText, ...distractors]).map((optionText) => ({
+      text: optionText,
+    }));
+    const answerIndex = options.findIndex((option) => option.text === answerText);
     return {
-      id: index + 1,
-      section: topic,
-      text: `Matnga ko‘ra, bo‘sh joyni to‘ldiring: “${clozeSentence}”`,
+      id,
+      section,
+      text,
       options: options.map((option, optionIndex) => ({
         key: OPTION_KEYS[optionIndex],
         text: option.text,
       })),
       answer: OPTION_KEYS[answerIndex],
-      explanation: `Javob manbadagi jumlaga asoslangan: ${sentence}`,
+      explanation,
     };
+  }
+
+  function generateArticleQuestions(sentences, topic, count) {
+    const examples = [];
+    const prompts = [
+      (sentence) => `Gapni to‘ldiring: “${sentence}”`,
+      (sentence) => `Bo‘sh joyga mos artiklni tanlang: “${sentence}”`,
+      (sentence) => `Jumladagi tushirib qoldirilgan artikl qaysi? “${sentence}”`,
+    ];
+    for (const sentence of shuffle(sentences)) {
+      ARTICLE_PATTERN.lastIndex = 0;
+      for (const match of sentence.matchAll(ARTICLE_PATTERN)) {
+        const answerText = match[1].toLowerCase();
+        const clozeSentence =
+          sentence.slice(0, match.index) +
+          "_____" +
+          sentence.slice(match.index + match[0].length);
+        examples.push({ sentence, clozeSentence, answerText });
+      }
+    }
+
+    if (examples.length < count) {
+      throw new Error(
+        `Faylda ${examples.length} ta aniq a/an/the namunasi topildi, ${count} ta so‘raldi. Savollar takrorlanmasligi uchun mos mashqlar bor fayl tanlang yoki AI backend ulang.`,
+      );
+    }
+
+    const distractors = ["a", "an", "the", "Artiklsiz (Ø)"];
+    return examples.slice(0, count).map((example, index) =>
+      makeQuestion({
+        id: index + 1,
+        section: topic,
+        text: prompts[index % prompts.length](example.clozeSentence),
+        answerText: example.answerText,
+        distractors: distractors.filter((option) => option !== example.answerText),
+        explanation: `Manba jumlasida “${example.answerText}” artikli ishlatilgan: ${example.sentence}`,
+      }),
+    );
+  }
+
+  function getDefinitions(sentences) {
+    const definitions = [];
+    const seenTerms = new Set();
+    const seenDefinitions = new Set();
+    for (const sentence of sentences) {
+      const match =
+        sentence.match(
+          /^(.{2,70}?)\s+(?:is|are|means|refers to|stands for|represents)\s+(.{8,180})[.!?]?$/i,
+        ) ||
+        sentence.match(
+          /^(.{2,70}?)\s+(?:bu|degani|hisoblanadi)\s+(.{8,180})[.!?]?$/iu,
+        ) ||
+        sentence.match(/^(.{2,70}?)\s*(?:—|–)\s*(.{8,180})[.!?]?$/u);
+      if (!match) continue;
+      const term = match[1].trim().replace(/[.!?]+$/, "");
+      const definition = match[2].trim().replace(/[.!?]+$/, "");
+      const normalizedTerm = term.toLocaleLowerCase();
+      const normalizedDefinition = definition.toLocaleLowerCase();
+      if (seenTerms.has(normalizedTerm) || seenDefinitions.has(normalizedDefinition)) continue;
+      seenTerms.add(normalizedTerm);
+      seenDefinitions.add(normalizedDefinition);
+      definitions.push({ term, definition, source: sentence });
+    }
+    return definitions;
+  }
+
+  function generateDefinitionQuestions(definitions, topic, count) {
+    if (definitions.length < count || definitions.length < 4) {
+      throw new Error(
+        `Faylda ${definitions.length} ta aniq ta’rif topildi, ${count} ta savol so‘raldi. Savollarni takrorlamaslik uchun ko‘proq ta’rifli matn bering yoki AI backend ulang.`,
+      );
+    }
+    const prompts = [
+      (term) => `“${term}” nimani anglatadi?`,
+      (term) => `Matnga ko‘ra, ${term} nima?`,
+      (term) => `Qaysi ta’rif “${term}” tushunchasiga mos?`,
+    ];
+    return definitions.slice(0, count).map((definition, index) => {
+      const distractors = shuffle(
+        definitions
+          .filter((candidate) => candidate !== definition)
+          .map((candidate) => candidate.definition),
+      ).slice(0, 3);
+      return makeQuestion({
+        id: index + 1,
+        section: topic,
+        text: prompts[index % prompts.length](definition.term),
+        answerText: definition.definition,
+        distractors,
+        explanation: `Manbadagi ta’rif: ${definition.source}`,
+      });
+    });
   }
 
   function generateLocally(text, topic, count) {
     const sentences = getSentences(text);
-    if (sentences.length < 4) {
-      throw new Error("Faylda avtomatik test tuzish uchun yetarli matn yoki jumla topilmadi.");
+    if (!sentences.length) {
+      throw new Error("Faylda mazmunli, avtomatik savol tuzishga mos jumlalar topilmadi.");
+    }
+    if (ARTICLE_TOPIC_PATTERN.test(`${topic}\n${text}`)) {
+      return generateArticleQuestions(sentences, topic, count);
     }
 
-    const wordFrequency = new Map();
-    getWords(text).forEach((word) => {
-      const normalized = word.toLocaleLowerCase();
-      const entry = wordFrequency.get(normalized);
-      if (entry) entry.count += 1;
-      else wordFrequency.set(normalized, { word, count: 1 });
-    });
-    const wordPool = [...wordFrequency.values()]
-      .sort((a, b) => b.count - a.count)
-      .map((entry) => entry.word);
-    const questions = [];
-    const used = new Set();
-
-    for (const sentence of sentences) {
-      const candidates = [...new Set(getWords(sentence))];
-      for (const answerWord of candidates) {
-        const normalizedAnswer = answerWord.toLocaleLowerCase();
-        const signature = `${sentence.toLocaleLowerCase()}|${normalizedAnswer}`;
-        if (used.has(signature)) continue;
-
-        const sentenceWords = new Set(
-          getWords(sentence).map((word) => word.toLocaleLowerCase()),
-        );
-        const distractorsFromOtherSentences = wordPool
-          .filter(
-            (word) =>
-              word.toLocaleLowerCase() !== normalizedAnswer &&
-              !sentenceWords.has(word.toLocaleLowerCase()),
-          );
-        const distractors = [];
-        const usedDistractors = new Set([normalizedAnswer]);
-        for (const word of [
-          ...distractorsFromOtherSentences,
-          ...candidates,
-        ]) {
-          const normalizedWord = word.toLocaleLowerCase();
-          if (usedDistractors.has(normalizedWord)) continue;
-          usedDistractors.add(normalizedWord);
-          distractors.push(word);
-          if (distractors.length === 3) break;
-        }
-        if (distractors.length !== 3) continue;
-
-        used.add(signature);
-        questions.push(
-          makeQuestion(sentence, answerWord, distractors, topic, questions.length),
-        );
-        if (questions.length === count) return questions;
-      }
+    const definitions = getDefinitions(sentences);
+    if (definitions.length) {
+      return generateDefinitionQuestions(definitions, topic, count);
     }
 
     throw new Error(
-      `Fayldan ${questions.length} ta noyob savol tuzish mumkin, ${count} ta so‘raldi. Ko‘proq mazmunli matnli fayl tanlang yoki AI backend ulang.`,
+      "Bu fayldan mahalliy usulda mazmunli savol tuzib bo‘lmadi. Mahalliy usul a/an/the mashqlari va aniq ta’riflarni qo‘llaydi; boshqa mavzular uchun tayyor A–D savollarni import qiling yoki AI backend ulang.",
     );
   }
 
